@@ -4,18 +4,47 @@ Open liga
 Open equipo
 
 Class cligaDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to liga.File_Number
 
         Set Add_Client_File to equipo.File_Number
 
+        Set Key_Field_State Field liga.ID to True
+        Set Protect_Key_State to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Field_Option Field liga.Nombre DD_REQUIRED to True
+        Set Field_Option Field liga.Pais DD_REQUIRED to True
+        Set Field_Option Field liga.Equipos DD_REQUIRED to True
+        Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
+
+        Set Field_Option Field liga.Nombre DD_COMMIT to True
+    End_Procedure
+
+    Procedure Request_Delete
+        Integer iCount
+
+        Clear equipo
+        Find GE equipo by Index.1
+        While (Found)
+            If (equipo.LigaID = liga.ID) Begin
+                Increment iCount
+            End
+            Find GT equipo by Index.1
+        Loop
+
+        If (iCount > 0) Begin
+            Error 301 "No se puede borrar una liga que tiene equipos. Elimina primero sus equipos."
+            Procedure_Return
+        End
+
+        Forward Send Request_Delete
     End_Procedure
 
 End_Class

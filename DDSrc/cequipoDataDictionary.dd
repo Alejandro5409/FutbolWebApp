@@ -6,21 +6,70 @@ Open jugador
 Open liga
 
 Class cequipoDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
-        Set Main_File to equipo.File_Number
 
+        Property Integer piLigaOriginal 0
+
+        Set Main_File to equipo.File_Number
         Set Add_Server_File to liga.File_Number
 
-        Set Add_Client_File to entrenador.File_Number
-        Set Add_Client_File to jugador.File_Number
+        Set Key_Field_State Field equipo.ID to True
+        Set Protect_Key_State to True
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
+        Set Field_Option Field equipo.LigaID DD_REQUIRED to True
+
+        Set Field_Option Field equipo.Nombre DD_COMMIT to True
+    End_Procedure
+
+    Procedure OnPostFind Integer eMessage Boolean bFound
+        Forward Send OnPostFind eMessage bFound
+        If (bFound) Begin
+            Set piLigaOriginal to equipo.LigaID
+        End
+    End_Procedure
+
+    Function Validate_Save Returns Integer
+        Integer iLiga iOriginal iMax iCount iErr
+
+        Forward Get Validate_Save to iErr
+
+        If (iErr = 0) Begin
+            Move equipo.LigaID to iLiga
+            Get piLigaOriginal to iOriginal
+
+            If (iLiga > 0 and iLiga <> iOriginal) Begin
+                Clear liga
+                Move iLiga to liga.ID
+                Find EQ liga by Index.1
+                If (Found) Begin
+                    Move liga.EquiposMax to iMax
+                    Move liga.Equipos to iCount
+                    If (iCount >= iMax) Begin
+                        Error 300 "La liga ha alcanzado su número máximo de equipos."
+                    End
+                End
+            End
+        End
+
+        Function_Return iErr
+    End_Function
+
+    Procedure Update
+        Forward Send Update
+        Add 1 to liga.Equipos
+    End_Procedure
+
+    Procedure Backout
+        Forward Send Backout
+        Subtract 1 from liga.Equipos
     End_Procedure
 
 End_Class
