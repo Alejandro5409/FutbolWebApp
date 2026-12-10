@@ -47,4 +47,4 @@ Desktop.ini
 /Data/*.log
 
 # Metadatos locales de Studio, incluidas versiones de 64 bits
-/IdeSrc/*.mtd
+/IdeSrc/*.mtddebug.txt 
