@@ -19,9 +19,36 @@ Class cposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
-        Set Field_Option Field posicion.Nombre DD_REQUIRED to True
+        Set Field_Option Field posicion.ID DD_NOENTER to True
 
-        Set Field_Option Field posicion.Nombre DD_COMMIT to True
+        Set Field_Option Field posicion.Nombre DD_REQUIRED to True
+    End_Procedure
+
+    Procedure Request_Delete
+        Integer iCount iPosicionID
+
+        Move posicion.ID to iPosicionID
+        Move 0 to iCount
+
+        Clear jugadorposicion
+        Find GE jugadorposicion by Index.1
+        While (Found)
+            If (jugadorposicion.PosicionID = iPosicionID) Begin
+                Increment iCount
+            End
+            Find GT jugadorposicion by Index.1
+        Loop
+
+        Clear posicion
+        Move iPosicionID to posicion.ID
+        Find EQ posicion by Index.1
+
+        If (iCount > 0) Begin
+            Error 302 "No se puede borrar una posición que está asignada a jugadores. Quítala primero de sus jugadores."
+            Procedure_Return
+        End
+
+        Forward Send Request_Delete
     End_Procedure
 
 End_Class

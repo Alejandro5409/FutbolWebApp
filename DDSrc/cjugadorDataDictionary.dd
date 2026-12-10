@@ -27,11 +27,10 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Field_Option Field jugador.ID DD_NOENTER to True
+
         Set Field_Option Field jugador.Nombre DD_REQUIRED to True
         Set Field_Option Field jugador.Apellido DD_REQUIRED to True
-
-        Set Field_Option Field jugador.Nombre DD_COMMIT to True
-        Set Field_Option Field jugador.Apellido DD_COMMIT to True
 
         Set Field_Class_Name Field jugador.Nacionalidad to "Combo"
         Set Field_Value_Table Field jugador.Nacionalidad to oNacionVT
