@@ -37,6 +37,20 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Field_Option Field jugador.Nacionalidad DD_REQUIRED to True
     End_Procedure
 
+    Function Validate_Save Returns Integer
+        String sNombre sApellido
+        Integer iRetVal
+
+        Get Field_Current_Value Field jugador.Nombre to sNombre
+        Set Field_Changed_Value Field jugador.Nombre to (Trim(sNombre))
+
+        Get Field_Current_Value Field jugador.Apellido to sApellido
+        Set Field_Changed_Value Field jugador.Apellido to (Trim(sApellido))
+
+        Forward Get Validate_Save to iRetVal
+        Function_Return iRetVal
+    End_Function
+
     Procedure Save_Main_File
         If (jugador.EquipoID = 0) Begin
             Set_Attribute DF_FIELD_IS_NULL of jugador.File_Number jugador.EquipoID to True

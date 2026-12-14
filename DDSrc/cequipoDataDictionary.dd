@@ -30,6 +30,17 @@ Class cequipoDataDictionary is a DataDictionary
         Set Field_Option Field equipo.LigaID DD_REQUIRED to True
     End_Procedure
 
+    Function Validate_Save Returns Integer
+        String sNombre
+        Integer iRetVal
+
+        Get Field_Current_Value Field equipo.Nombre to sNombre
+        Set Field_Changed_Value Field equipo.Nombre to (Trim(sNombre))
+
+        Forward Get Validate_Save to iRetVal
+        Function_Return iRetVal
+    End_Function
+
     // Liga antigua: se resta 1 al contador de equipos
     Procedure Backout
         Forward Send Backout

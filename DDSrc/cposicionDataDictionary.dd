@@ -24,6 +24,17 @@ Class cposicionDataDictionary is a DataDictionary
         Set Field_Option Field posicion.Nombre DD_REQUIRED to True
     End_Procedure
 
+    Function Validate_Save Returns Integer
+        String sNombre
+        Integer iRetVal
+
+        Get Field_Current_Value Field posicion.Nombre to sNombre
+        Set Field_Changed_Value Field posicion.Nombre to (Trim(sNombre))
+
+        Forward Get Validate_Save to iRetVal
+        Function_Return iRetVal
+    End_Function
+
     Procedure Request_Delete
         Integer iCount iPosicionID
 

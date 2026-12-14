@@ -4,10 +4,12 @@
 
 Use cWebView.pkg
 Use cWebPanel.pkg
+Use cWebGroup.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebCombo.pkg
+Use cWebButton.pkg
 
 Use SelectEquipo.wo
 
@@ -44,7 +46,7 @@ Object oZoomEntrenador is a cWebView
 
         Object oentrenadorNombre is a cWebForm
             Entry_Item entrenador.Nombre
-            Set piColumnSpan to 12
+            Set piColumnSpan to 6
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
@@ -52,33 +54,53 @@ Object oZoomEntrenador is a cWebView
 
         Object oentrenadorApellido is a cWebForm
             Entry_Item entrenador.Apellido
-            Set piColumnSpan to 12
-            Set piColumnIndex to 0
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
             Set peLabelPosition to lpTop
             Set psLabel to "Apellido"
         End_Object
 
-        Object oentrenadorNacionalidad is a cWebCombo
-            Entry_Item entrenador.Nacionalidad
-            Set piColumnSpan to 10
-            Set piColumnIndex to 0
-            Set peLabelPosition to lpTop
-            Set psLabel to "Nacionalidad"
-        End_Object
-
-        Object oequipoNombre is a cWebForm
-            Entry_Item equipo.Nombre
+        Object oDetallesGroup is a cWebGroup
+            Set psCaption to "Detalles"
+            Set psCSSClass to "ClubGroup"
             Set piColumnSpan to 12
             Set piColumnIndex to 0
-            Set peLabelPosition to lpTop
-            Set psLabel to "Equipo"
-            Set pbPromptButton to True
+            Set piColumnCount to 12
+            WebSetResponsive piColumnCount rmMobile to 4
 
-            WebRegisterPath ntNavigateForward oSelectEquipo
+            Object oentrenadorNacionalidad is a cWebCombo
+                Entry_Item entrenador.Nacionalidad
+                Set piColumnSpan to 4
+                Set piColumnIndex to 0
+                Set peLabelPosition to lpTop
+                Set psLabel to "Nacionalidad"
+            End_Object
 
-            Procedure OnPrompt
-                Send NavigatePath
-            End_Procedure
+            Object oequipoNombre is a cWebForm
+                Entry_Item equipo.Nombre
+                Set piColumnSpan to 4
+                Set piColumnIndex to 4
+                Set peLabelPosition to lpTop
+                Set psLabel to "Equipo"
+                Set pbPromptButton to True
+
+                WebRegisterPath ntNavigateForward oSelectEquipo
+
+                Procedure OnPrompt
+                    Send NavigatePath
+                End_Procedure
+            End_Object
+
+            Object oDespedirBtn is a cWebButton
+                Set psCaption to "Despedir"
+                Set psCSSClass to "BotonDespedir"
+                Set piColumnSpan to 2
+                Set piColumnIndex to 10
+
+                Procedure OnClick
+                    Send Despedir
+                End_Procedure
+            End_Object
         End_Object
     End_Object
 
@@ -86,7 +108,7 @@ Object oZoomEntrenador is a cWebView
 
         Object oSaveBtn is a cWebMenuItem
             Set psCSSClass to "WebSaveMenuItem"
-            Set psCaption to "Save"
+            Set psCaption to "Guardar"
 
             Procedure OnClick
                 Send GuardarEntrenador
@@ -95,7 +117,7 @@ Object oZoomEntrenador is a cWebView
 
         Object oEditBtn is a cWebMenuItem
             Set psCSSClass to "WebEditMenuItem"
-            Set psCaption to "Edit"
+            Set psCaption to "Editar"
 
             Procedure OnClick
                 Send ChangeEditMode True
@@ -105,7 +127,7 @@ Object oZoomEntrenador is a cWebView
 
         Object oDeleteBtn is a cWebMenuItem
             Set psCSSClass to "WebDeleteMenuItem"
-            Set psCaption to "Delete"
+            Set psCaption to "Eliminar"
             Set peActionDisplay to adMenu
 
             Procedure OnClick
@@ -115,20 +137,11 @@ Object oZoomEntrenador is a cWebView
 
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCSSClass to "WebIcon_Refresh"
-            Set psCaption to "Clear Changes"
+            Set psCaption to "Deshacer cambios"
             Set peActionDisplay to adMenu
 
             Procedure OnClick
                 Send RefreshRecord
-            End_Procedure
-        End_Object
-
-        Object oDespedirBtn is a cWebMenuItem
-            Set psCaption to "Despedir"
-            Set peActionDisplay to adMenu
-
-            Procedure OnClick
-                Send Despedir
             End_Procedure
         End_Object
     End_Object
@@ -138,7 +151,10 @@ Object oZoomEntrenador is a cWebView
         Send NavigateClose Self
     End_Procedure
 
-    Procedure Despedir
+    { WebProperty=Server }
+    Property Boolean pbDespedirPendiente False
+
+    Procedure DespedirConfirmado
         Boolean bHasRecord
 
         Get HasRecord of oentrenador_DD to bHasRecord
@@ -147,6 +163,32 @@ Object oZoomEntrenador is a cWebView
         Send Clear of oequipo_DD
         Send Request_Save of oentrenador_DD
         Send NavigateClose Self
+    End_Procedure
+
+    Procedure DespedirRespuesta Integer eConfirmMode
+        Boolean bPendiente
+
+        WebGet pbDespedirPendiente to bPendiente
+        WebSet pbDespedirPendiente to False
+
+        If (bPendiente and eConfirmMode = cmYes) Begin
+            Send DespedirConfirmado
+        End
+    End_Procedure
+
+    WebPublishProcedure DespedirRespuesta
+
+    Procedure Despedir
+        Boolean bHasRecord
+        String sNombre
+
+        Get HasRecord of oentrenador_DD to bHasRecord
+        If (not(bHasRecord)) Procedure_Return
+
+        Move (Trim(entrenador.Nombre) * Trim(entrenador.Apellido)) to sNombre
+
+        WebSet pbDespedirPendiente to True
+        Send ShowYesNo (Self) (RefProc(DespedirRespuesta)) ("¿Seguro que quieres despedir a" * sNombre * "?") "Confirmar despido"
     End_Procedure
 
     Procedure SetActionButtons

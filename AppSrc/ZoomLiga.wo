@@ -4,6 +4,7 @@
 
 Use cWebView.pkg
 Use cWebPanel.pkg
+Use cWebGroup.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
@@ -42,7 +43,7 @@ Object oZoomLiga is a cWebView
 
         Object oligaNombre is a cWebForm
             Entry_Item liga.Nombre
-            Set piColumnSpan to 12
+            Set piColumnSpan to 6
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
@@ -50,38 +51,48 @@ Object oZoomLiga is a cWebView
 
         Object oligaPais is a cWebForm
             Entry_Item liga.Pais
-            Set piColumnSpan to 12
-            Set piColumnIndex to 0
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
             Set peLabelPosition to lpTop
             Set psLabel to "País"
         End_Object
 
-        Object oEquiposList is a cWebList
-            Set Server to oequipo_DD
+        Object oEquiposGroup is a cWebGroup
+            Set psCaption to "Equipos"
+            Set psCSSClass to "ClubGroup"
             Set piColumnSpan to 12
             Set piColumnIndex to 0
-            Set piHeight to 250
-            Set pbFillHeight to False
-            Set pbShowHeader to True
-            Set piSortColumn to 0
+            Set piColumnCount to 12
+            WebSetResponsive piColumnCount rmMobile to 4
 
-            Object oequipoNombre is a cWebColumn
-                Entry_Item equipo.Nombre
-                Set psCaption to "Equipos de esta liga"
-                Set piWidth to 100
+            Object oEquiposList is a cWebList
+                Set Server to oequipo_DD
+                Set piColumnSpan to 12
+                Set piColumnIndex to 0
+                Set piHeight to 250
+                Set pbFillHeight to False
+                Set pbShowHeader to True
+                Set piSortColumn to 0
+                Set psPlaceHolder to "Esta liga todavía no tiene equipos"
+
+                Object oequipoNombre is a cWebColumn
+                    Entry_Item equipo.Nombre
+                    Set psCaption to "Equipos de esta liga"
+                    Set piWidth to 100
+                End_Object
             End_Object
-        End_Object
 
-        Object oVerEquiposBtn is a cWebButton
-            Set psCaption to "Ver equipos"
-            Set piColumnSpan to 12
-            Set piColumnIndex to 0
+            Object oVerEquiposBtn is a cWebButton
+                Set psCaption to "Ver equipos"
+                Set piColumnSpan to 12
+                Set piColumnIndex to 0
 
-            WebRegisterPath ntNavigateForward oSelectEquipo
+                WebRegisterPath ntNavigateForward oSelectEquipo
 
-            Procedure OnClick
-                Send NavigatePath
-            End_Procedure
+                Procedure OnClick
+                    Send NavigatePath
+                End_Procedure
+            End_Object
         End_Object
     End_Object
 
@@ -89,7 +100,7 @@ Object oZoomLiga is a cWebView
 
         Object oSaveBtn is a cWebMenuItem
             Set psCSSClass to "WebSaveMenuItem"
-            Set psCaption to "Save"
+            Set psCaption to "Guardar"
 
             Procedure OnClick
                 Send Request_Save
@@ -98,7 +109,7 @@ Object oZoomLiga is a cWebView
 
         Object oEditBtn is a cWebMenuItem
             Set psCSSClass to "WebEditMenuItem"
-            Set psCaption to "Edit"
+            Set psCaption to "Editar"
 
             Procedure OnClick
                 Send ChangeEditMode True
@@ -108,7 +119,7 @@ Object oZoomLiga is a cWebView
 
         Object oDeleteBtn is a cWebMenuItem
             Set psCSSClass to "WebDeleteMenuItem"
-            Set psCaption to "Delete"
+            Set psCaption to "Eliminar"
             Set peActionDisplay to adMenu
 
             Procedure OnClick
@@ -118,7 +129,7 @@ Object oZoomLiga is a cWebView
 
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCSSClass to "WebIcon_Refresh"
-            Set psCaption to "Clear Changes"
+            Set psCaption to "Deshacer cambios"
             Set peActionDisplay to adMenu
 
             Procedure OnClick
@@ -136,7 +147,6 @@ Object oZoomLiga is a cWebView
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
 
-        // Hide all buttons, then show the appropriate ones.
         WebSet pbRender of oEditBtn to False
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
@@ -153,12 +163,10 @@ Object oZoomLiga is a cWebView
     End_Procedure
 
     Procedure OnViewSaved Handle hoServer Boolean bChanged
-        // Close after save.
         Send NavigateClose Self
     End_Procedure
 
     Procedure OnViewDeleted Handle hoDDO
-        // Close after delete.
         Send NavigateClose Self
     End_Procedure
 

@@ -27,6 +27,20 @@ Class cligaDataDictionary is a DataDictionary
         Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
     End_Procedure
 
+    Function Validate_Save Returns Integer
+        String sNombre sPais
+        Integer iRetVal
+
+        Get Field_Current_Value Field liga.Nombre to sNombre
+        Set Field_Changed_Value Field liga.Nombre to (Trim(sNombre))
+
+        Get Field_Current_Value Field liga.Pais to sPais
+        Set Field_Changed_Value Field liga.Pais to (Trim(sPais))
+
+        Forward Get Validate_Save to iRetVal
+        Function_Return iRetVal
+    End_Function
+
     Procedure Request_Delete
         Integer iCount
 
