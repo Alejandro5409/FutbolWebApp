@@ -31,6 +31,9 @@ Object oSelectPosicion is a cWebView
         Set piColumnIndex to 0
         Set pbServerOnRowClick to True
         Set pbFillHeight to True
+        Set pbShowHeader to True
+        Set piSortColumn to 0
+        Set psPlaceHolder to "No hay posiciones que mostrar"
 
         WebRegisterPath ntNavigateForward oZoomPosicion
 
@@ -46,6 +49,15 @@ Object oSelectPosicion is a cWebView
     End_Object
 
     Object oActionGroup is a cWebMenuGroup
+
+        Object oSearch is a cWebMenuItem
+            Set psCSSClass to "WebPromptMenuItem"
+            Set psCaption to "Buscar"
+
+            Procedure OnClick
+                Send Search of oPosicionList
+            End_Procedure
+        End_Object
 
         Object oNewBtn is a cWebMenuItem
             Set psCaption to "Nueva"
