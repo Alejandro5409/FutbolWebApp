@@ -13,6 +13,10 @@ Use SelectLiga.wo
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use centrenadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
 
 Object oZoomEquipo is a cWebView
     Set piColumnCount to 12
@@ -28,6 +32,23 @@ Object oZoomEquipo is a cWebView
 
     Object oequipo_DD is a cequipoDataDictionary
         Set DDO_Server to oliga_DD
+    End_Object
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oentrenador_DD is a centrenadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set DDO_Server to oequipo_DD
     End_Object
 
     Set Main_DD to oequipo_DD
@@ -148,17 +169,18 @@ Object oZoomEquipo is a cWebView
         Boolean bHasRecord
         String sNombreEquipo
 
-        Get HasRecord of oequipo_DD to bHasRecord
-
-        If (bHasRecord) Begin
-            Move (Trim(equipo.Nombre)) to sNombreEquipo
-
-            Send SetHeaderCaption ("Equipo:" * sNombreEquipo)
-            Send SetBreadCrumbCaption sNombreEquipo
-        End
-        Else Begin
+        If (NavigateData.bNewRecord) Begin
+            Send Clear of oequipo_DD
             Send SetHeaderCaption "Nuevo equipo"
             Send SetBreadCrumbCaption "Nuevo equipo"
+        End
+        Else Begin
+            Get HasRecord of oequipo_DD to bHasRecord
+            If (bHasRecord) Begin
+                Move (Trim(equipo.Nombre)) to sNombreEquipo
+                Send SetHeaderCaption ("Equipo:" * sNombreEquipo)
+                Send SetBreadCrumbCaption sNombreEquipo
+            End
         End
 
         Send SetActionButtons

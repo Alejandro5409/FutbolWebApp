@@ -146,17 +146,18 @@ Object oZoomPosicion is a cWebView
         Boolean bHasRecord
         String sNombrePosicion
 
-        Get HasRecord of oposicion_DD to bHasRecord
-
-        If (bHasRecord) Begin
-            Move (Trim(posicion.Nombre)) to sNombrePosicion
-
-            Send SetHeaderCaption ("Posición:" * sNombrePosicion)
-            Send SetBreadCrumbCaption sNombrePosicion
-        End
-        Else Begin
+        If (NavigateData.bNewRecord) Begin
+            Send Clear of oposicion_DD
             Send SetHeaderCaption "Nueva posición"
             Send SetBreadCrumbCaption "Nueva posición"
+        End
+        Else Begin
+            Get HasRecord of oposicion_DD to bHasRecord
+            If (bHasRecord) Begin
+                Move (Trim(posicion.Nombre)) to sNombrePosicion
+                Send SetHeaderCaption ("Posición:" * sNombrePosicion)
+                Send SetBreadCrumbCaption sNombrePosicion
+            End
         End
 
         Send SetActionButtons

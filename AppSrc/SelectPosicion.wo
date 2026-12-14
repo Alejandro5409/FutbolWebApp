@@ -68,6 +68,10 @@ Object oSelectPosicion is a cWebView
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Move True to NavigateData.bNewRecord
+            End_Procedure
         End_Object
     End_Object
 

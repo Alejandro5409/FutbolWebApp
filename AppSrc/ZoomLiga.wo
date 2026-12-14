@@ -174,17 +174,18 @@ Object oZoomLiga is a cWebView
         Boolean bHasRecord
         String sNombreLiga
 
-        Get HasRecord of oliga_DD to bHasRecord
-
-        If (bHasRecord) Begin
-            Move (Trim(liga.Nombre)) to sNombreLiga
-
-            Send SetHeaderCaption ("Liga:" * sNombreLiga)
-            Send SetBreadCrumbCaption sNombreLiga
-        End
-        Else Begin
+        If (NavigateData.bNewRecord) Begin
+            Send Clear of oliga_DD
             Send SetHeaderCaption "Nueva liga"
             Send SetBreadCrumbCaption "Nueva liga"
+        End
+        Else Begin
+            Get HasRecord of oliga_DD to bHasRecord
+            If (bHasRecord) Begin
+                Move (Trim(liga.Nombre)) to sNombreLiga
+                Send SetHeaderCaption ("Liga:" * sNombreLiga)
+                Send SetBreadCrumbCaption sNombreLiga
+            End
         End
 
         Send SetActionButtons
